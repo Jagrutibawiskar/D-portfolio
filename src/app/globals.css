@@ -752,3 +752,10 @@ a.ctile:hover { background: rgba(255,255,255,.12); border-color: #ff8a3d; }
 .edu__item span { font-size: 13px; color: var(--muted); }
 .edu__item em { font-style: normal; font-size: 13px; color: var(--gold); font-weight: 600; white-space: nowrap; }
 @media (max-width: 900px) { .xp, .edu { grid-template-columns: 1fr; } }
+
+/* Counter digits inherit the big number style, not the small label style */
+.bento__stat b .count, .hero__meta b .count, .stat b .count {
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: none; margin: 0; opacity: 1; display: inline;
+}
+.bento__stat b, .hero__meta b { display: flex; align-items: baseline; gap: 2px; }
+.bento__stat.is-hot b .count { color: #fff; -webkit-text-fill-color: #fff; }
