@@ -5,7 +5,7 @@ import * as THREE from "three";
 const vert = /* glsl */ `
 uniform float uTime; uniform float uScroll; uniform vec2 uMouse;
 attribute float aRand;
-varying float vAlpha;
+varying float vAlpha; varying float vRand;
 // cheap 3D noise
 vec3 hash(vec3 p){ p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))); return -1.+2.*fract(sin(p)*43758.5453); }
 float noise(vec3 p){ vec3 i=floor(p); vec3 f=fract(p); vec3 u=f*f*(3.-2.*f);
@@ -19,14 +19,17 @@ void main(){
   vec4 mv = modelViewMatrix*vec4(p,1.);
   gl_PointSize = (2.2 + aRand*3.5) * (8. / -mv.z);
   gl_Position = projectionMatrix*mv;
+  vRand = aRand;
   vAlpha = (0.35 + 0.65*aRand) * (1.0 - uScroll*0.8);
 }`;
 const frag = /* glsl */ `
-varying float vAlpha;
+varying float vAlpha; varying float vRand;
 void main(){
   float d = length(gl_PointCoord-0.5);
   if(d>0.5) discard;
-  vec3 gold = mix(vec3(0.83,0.66,0.22), vec3(1.0,0.9,0.6), smoothstep(0.5,0.0,d));
+  vec3 col = mix(vec3(0.49,0.23,0.93), vec3(0.98,0.45,0.52), vRand);
+  col = mix(col, vec3(0.98,0.57,0.24), smoothstep(0.75,1.0,vRand));
+  vec3 gold = mix(col, vec3(1.0,0.92,0.98), smoothstep(0.5,0.0,d)*0.6);
   gl_FragColor = vec4(gold, vAlpha*smoothstep(0.5,0.1,d));
 }`;
 
@@ -68,7 +71,7 @@ export default function HeroScene() {
     scene.add(points);
 
     // Orbiting gold rings
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xd4af37, transparent: true, opacity: 0.35 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xc026d3, transparent: true, opacity: 0.35 });
     const rings = [3.0, 3.5, 4.1].map((r, i) => {
       const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 8, 200), ringMat);
       m.rotation.set(Math.PI / 2 + i * 0.35, i * 0.5, 0);

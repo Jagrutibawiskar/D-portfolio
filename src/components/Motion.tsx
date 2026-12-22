@@ -16,7 +16,7 @@ export function Motion() {
     let lenis: Lenis | null = null;
     const tick = (t: number) => lenis?.raf(t * 1000);
     if (!reduced) {
-      lenis = new Lenis({ lerp: 0.09 });
+      lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
