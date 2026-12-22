@@ -6,3 +6,6 @@ drive
 next-env.d.ts
 .env*
 drive_err.txt
+
+.vercel
+.env*

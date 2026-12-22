@@ -10,7 +10,7 @@ export const profile = {
   location: "Kalyan, Maharashtra",
   email: "deveshgund14@gmail.com",
   phone: "+91 98923 59090",
-  siteUrl: "https://example.com", // replace with the real domain when deployed
+  siteUrl: "https://devesh-gund-portfolio.vercel.app",
   resume: "/Devesh_Gund_Resume.pdf",
   photo: "",
   summary:
