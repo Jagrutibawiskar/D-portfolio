@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { profile } from "../data/profile";
-import { brands, stills, videos } from "../data/media";
+import { brands, reels, stills, videos } from "../data/media";
 import { prefersReduced, Split, Tilt } from "./Motion";
 
 export function Marquee() {
@@ -16,42 +16,66 @@ export function Marquee() {
 }
 
 export function About() {
-  const photo = profile.photo || stills[0]?.src || videos[0]?.poster;
+  const clip = reels[3] ?? videos[0];
+  const vid = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = vid.current;
+    if (!el || !clip) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!el.src) el.src = clip.preview; el.play().catch(() => {}); } else el.pause();
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [clip]);
+  const facts = [
+    { k: "Currently", v: profile.experience[0] ? `${profile.experience[0].role} · ${profile.experience[0].company.replace(/ \(.*\)/, "")}` : profile.role },
+    { k: "Based in", v: profile.location },
+    { k: "Education", v: profile.education[0] ? `${profile.education[0].degree}` : "" },
+    { k: "Languages", v: profile.languages.join(" · ") },
+  ];
   return (
     <section className="about section" id="about">
-      <div className="section__head">
-        <span className="kicker">01 — About</span>
-        <Split text="Editing at the speed of *imagination.*" />
+      <div className="section__head section__head--row">
+        <div>
+          <span className="kicker">01 — About</span>
+          <Split text="Editing at the speed of *imagination.*" />
+        </div>
       </div>
-      <div className="about__grid">
-        <Tilt className="about__card" max={8}>
-          <div className="about__photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {photo && <img src={photo} alt={profile.photo ? profile.name : "Frame from a recent edit"} loading="lazy" />}
-          </div>
-          <div className="about__badge" aria-hidden="true">
+      <div className="bento">
+        <Tilt className="bento__video" max={6}>
+          {clip && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={clip.poster} alt="" />
+              <video ref={vid} muted loop playsInline preload="none" aria-hidden="true" />
+            </>
+          )}
+          <div className="bento__badge" aria-hidden="true">
             <svg viewBox="0 0 100 100"><defs><path id="c" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
               <text><textPath href="#c">GEN AI · VIDEO EDITOR · STORYTELLER · </textPath></text></svg>
             <b>✦</b>
           </div>
+          <div className="bento__name"><b>{profile.name}</b><span>{profile.tagline}</span></div>
         </Tilt>
-        <div className="about__text">
-          <p className="lead reveal-up">{profile.summary}</p>
-          <div className="about__stats">
-            {profile.impact.map((s) => (
-              <div className="stat reveal-up" key={s.label}>
-                <b><span className="count" data-to={s.value}>0</span>{s.suffix}</b><span>{s.label}</span>
-              </div>
-            ))}
-          </div>
-          <p className="about__langs reveal-up">
-            {profile.tagline} · {profile.education[0]?.degree} · Speaks {profile.languages.join(", ")}
-          </p>
-          <div className="about__actions reveal-up">
-            {profile.resume && <a href={profile.resume} className="btn btn--gold magnetic" download>Download resume</a>}
+
+        <div className="bento__intro reveal-up">
+          <p className="lead">{profile.summary}</p>
+          <div className="about__actions">
+            {profile.resume && <a href={profile.resume} className="btn btn--gold magnetic" download>Download resume <span aria-hidden="true">↓</span></a>}
             <a href="#contact" className="link-arrow">Start a project <span>→</span></a>
           </div>
         </div>
+
+        {profile.impact.map((s, i) => (
+          <div className={`bento__stat reveal-up ${i === 0 ? "is-hot" : ""}`} key={s.label}>
+            <b><span className="count" data-to={s.value}>0</span>{s.suffix}</b>
+            <span>{s.label}</span>
+          </div>
+        ))}
+
+        <ul className="bento__facts reveal-up">
+          {facts.filter((f) => f.v).map((f) => <li key={f.k}><span>{f.k}</span><b>{f.v}</b></li>)}
+        </ul>
       </div>
     </section>
   );
@@ -224,31 +248,45 @@ export function Contact() {
     window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`New project: ${f.get("type")}`)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   };
+  const tiles = [
+    profile.email && { icon: "✉", label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    profile.phone && { icon: "☏", label: "Phone / WhatsApp", value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}` },
+    ...profile.socials.filter((s) => s.label !== "Email").map((s) => ({ icon: "in", label: s.label, value: s.href.replace(/^https?:\/\/(www\.)?/, ""), href: s.href })),
+    { icon: "⌖", label: "Location", value: profile.location, href: "" },
+  ].filter(Boolean) as { icon: string; label: string; value: string; href: string }[];
   return (
     <section className="contact section" id="contact">
-      <div className="contact__glow" aria-hidden="true" />
-      <span className="kicker">08 — Contact</span>
-      <h2 className="contact__big">Let&apos;s make<br /><em>something unreal.</em></h2>
-      <div className="contact__grid">
-        <form className="form" onSubmit={submit}>
-          <div className="field"><input id="f-name" name="name" required placeholder=" " autoComplete="name" /><label htmlFor="f-name">Your name</label></div>
-          <div className="field"><input id="f-email" name="email" type="email" required placeholder=" " autoComplete="email" /><label htmlFor="f-email">Email</label></div>
-          <div className="field">
-            <select id="f-type" name="type" defaultValue="AI video">
-              {["AI video", "Brand film / Ad", "Reels package", "Storyboard", "Other"].map((o) => <option key={o}>{o}</option>)}
-            </select>
-            <label htmlFor="f-type" className="up">Project type</label>
+      <div className="contact__panel">
+        <div className="contact__glow" aria-hidden="true" />
+        <div className="contact__left">
+          <span className="kicker kicker--light">08 — Contact</span>
+          <h2 className="contact__big">Let&apos;s make <em>something unreal.</em></h2>
+          <p className="contact__lede"><span className="pulse" /> Open to freelance and full-time roles. I usually reply within 24 hours.</p>
+          <div className="contact__tiles">
+            {tiles.map((t) => {
+              const inner = (<><i aria-hidden="true">{t.icon}</i><span>{t.label}</span><b>{t.value}</b></>);
+              return t.href
+                ? <a key={t.label} className="ctile magnetic" href={t.href} target={t.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">{inner}</a>
+                : <div key={t.label} className="ctile">{inner}</div>;
+            })}
           </div>
-          <div className="field"><textarea id="f-msg" name="msg" rows={4} required placeholder=" " /><label htmlFor="f-msg">Tell me about your project</label></div>
+        </div>
+        <form className="form" onSubmit={submit}>
+          <h3 className="form__title">Tell me about your project</h3>
+          <div className="form__row">
+            <div className="field"><input id="f-name" name="name" required placeholder=" " autoComplete="name" /><label htmlFor="f-name">Your name</label></div>
+            <div className="field"><input id="f-email" name="email" type="email" required placeholder=" " autoComplete="email" /><label htmlFor="f-email">Email</label></div>
+          </div>
+          <fieldset className="pills">
+            <legend>Project type</legend>
+            {["AI video", "Brand film / Ad", "Reels", "Storyboard", "Other"].map((o, i) => (
+              <label key={o}><input type="radio" name="type" value={o} defaultChecked={i === 0} /><span>{o}</span></label>
+            ))}
+          </fieldset>
+          <div className="field"><textarea id="f-msg" name="msg" rows={3} required placeholder=" " /><label htmlFor="f-msg">Brief, timeline, budget…</label></div>
           <button className="btn btn--gold magnetic" type="submit">Send message <span aria-hidden="true">→</span></button>
           <p className="form__note" aria-live="polite">{sent ? "Your email app should open with the message ready to send." : ""}</p>
         </form>
-        <div className="contact__info">
-          {profile.email && <a className="contact__mail" href={`mailto:${profile.email}`}>{profile.email}</a>}
-          {profile.phone && <a className="contact__phone" href={`tel:${profile.phone.replace(/\s/g, "")}`}>{profile.phone}</a>}
-          <p>{profile.location}</p>
-          <SocialIcons />
-        </div>
       </div>
     </section>
   );
