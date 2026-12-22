@@ -111,22 +111,28 @@ export function Work() {
   );
 }
 
-const REELS_HOME = 12;
+const REELS_HOME = 11;
 export function Reels() {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const list = reels.slice(0, REELS_HOME);
   useEffect(() => {
     if (prefersReduced() || !track.current) return;
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 900px)", () => {
-      const dist = () => Math.max(0, track.current!.scrollWidth - innerWidth);
-      gsap.to(track.current, {
-        x: () => -dist(), ease: "none",
-        scrollTrigger: { trigger: root.current, pin: true, scrub: 0.8, start: "top top", end: () => `+=${dist()}`, invalidateOnRefresh: true, anticipatePin: 1 },
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>(".reel");
+      // reveal: cards rise and un-tilt as they enter
+      gsap.from(cards, { y: 90, rotateX: -25, opacity: 0, scale: 0.9, stagger: { each: 0.06, from: "start" }, duration: 1, ease: "power3.out",
+        scrollTrigger: { trigger: track.current, start: "top 88%", once: true } });
+      // parallax: alternate columns drift at different speeds while scrolling normally
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 700px)", () => {
+        cards.forEach((c, i) => {
+          const dir = i % 2 ? -1 : 1;
+          gsap.fromTo(c, { y: 40 * dir }, { y: -40 * dir, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+        });
       });
-    });
-    return () => mm.revert();
+    }, root);
+    return () => ctx.revert();
   }, []);
   if (!reels.length) return null;
   return (
