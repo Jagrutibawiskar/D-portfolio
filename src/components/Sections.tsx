@@ -76,7 +76,7 @@ export function Services() {
         {SERVICES.map((s, i) => (
           <article className="flip reveal-up" key={s.t} tabIndex={0}>
             <div className="flip__in">
-              <div className="flip__front"><span className="num">0{i + 1}</span><div className="ico" aria-hidden="true">{s.icon}</div><h3>{s.t}</h3><p className="hint">Hover to flip ↻</p></div>
+              <div className="flip__front"><span className="num">0{i + 1}</span><div className="ico" aria-hidden="true">{s.icon}</div><h3>{s.t}</h3><p className="flip__teaser">{s.d.split(",")[0]}.</p><p className="hint">Hover for details ↻</p></div>
               <div className="flip__back"><h3>{s.t}</h3><p>{s.d}</p></div>
             </div>
           </article>
@@ -96,9 +96,14 @@ export function Tools() {
         <span className="kicker">05 — Toolkit</span>
         <Split text="Tools I *work with*" />
       </div>
-      <ul className="tools__cloud">
-        {profile.tools.map((t, i) => <li key={t} className="reveal-up" style={{ ["--d" as string]: `${(i % 5) * 0.4}s` }}>{t}</li>)}
-      </ul>
+      <div className="toolgrid">
+        {profile.toolGroups.map((g) => (
+          <Tilt key={g.title} className="toolcard reveal-up" max={6}>
+            <div className="toolcard__head"><span aria-hidden="true">{g.icon}</span><h3>{g.title}</h3><em>{g.items.length}</em></div>
+            <ul>{g.items.map((t) => <li key={t}>{t}</li>)}</ul>
+          </Tilt>
+        ))}
+      </div>
       <h3 className="tools__sub reveal-up">Core capabilities</h3>
       <ul className="caps">
         {profile.capabilities.map((c, i) => <li key={c} className="reveal-up"><em>0{i + 1}</em>{c}</li>)}
@@ -162,15 +167,21 @@ export function Gallery() {
         <span className="kicker">07 — Stills</span>
         <Split text="Frames & *demos*" />
       </div>
-      <div className="gallery__grid">
-        {stills.map((s, i) => (
-          <Tilt key={s.src} className="gallery__item reveal-up" max={6}>
-            <button onClick={() => setSel(i)} aria-label={`Enlarge ${s.title}`} data-cursor="View">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.src} alt={s.title} loading="lazy" decoding="async" />
-            </button>
-          </Tilt>
-        ))}
+      <div className="filmstrip" aria-label="AI stills">
+        {[0, 1].map((row) => {
+          const items = stills.filter((_, i) => i % 2 === row);
+          return (
+            <div key={row} className={`filmstrip__row ${row ? "is-rev" : ""}`}>
+              {[...items, ...items].map((s, i) => (
+                <button key={i} className="filmstrip__item" onClick={() => setSel(stills.indexOf(s))} data-cursor="View"
+                  aria-label={`Enlarge ${s.title}`} tabIndex={i < items.length ? 0 : -1} aria-hidden={i >= items.length}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.src} alt={s.title} loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          );
+        })}
       </div>
       {sel !== null && (
         <div className="lightbox is-open" role="dialog" aria-modal="true" aria-label={stills[sel].title} onClick={() => setSel(null)}>

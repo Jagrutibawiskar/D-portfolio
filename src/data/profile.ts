@@ -26,6 +26,12 @@ export const profile = {
     "Premiere Pro", "After Effects", "DaVinci Resolve", "Photoshop", "Illustrator", "Canva",
     "Google Ads", "Meta Ads Manager", "Google Analytics", "Search Console", "WordPress", "Elementor",
   ],
+  toolGroups: [
+    { title: "AI & Automation", icon: "✦", items: ["Runway", "Sora", "Veo", "Gemini", "ChatGPT", "Leonardo", "ElevenLabs", "n8n"] },
+    { title: "Creative", icon: "◐", items: ["Premiere Pro", "After Effects", "DaVinci Resolve", "Photoshop", "Illustrator", "Canva"] },
+    { title: "Marketing", icon: "▲", items: ["Google Ads", "Meta Ads Manager", "Google Analytics", "Search Console"] },
+    { title: "Web", icon: "▦", items: ["WordPress", "Elementor", "HTML / CSS"] },
+  ],
   capabilities: [
     "Generative AI & Prompt Engineering", "AI Content & Creative Production", "Video Editing & Post-Production",
     "Color Grading & Motion Graphics", "Social Media & Ad Creative", "SEO & Content Optimization",

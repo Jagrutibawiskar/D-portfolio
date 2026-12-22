@@ -28,11 +28,11 @@ export function Motion() {
         const url = new URL(a.href);
         if (url.pathname !== location.pathname || !url.hash || url.hash.length < 2) return;
         const el = document.querySelector(url.hash);
-        if (el) { e.preventDefault(); lenis!.scrollTo(el as HTMLElement, { offset: url.hash === "#top" ? 0 : -70 }); history.replaceState(null, "", url.hash); }
+        if (el) { e.preventDefault(); lenis!.scrollTo(el as HTMLElement, { offset: url.hash === "#top" ? 0 : -90 }); history.replaceState(null, "", url.hash); }
       };
       document.addEventListener("click", onClick);
       cleanups.push(() => document.removeEventListener("click", onClick));
-      if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) lenis!.scrollTo(el as HTMLElement, { offset: -70, immediate: true }); }, 300);
+      if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) lenis!.scrollTo(el as HTMLElement, { offset: -90, immediate: true }); }, 300);
     }
 
     const ctx = gsap.context(() => {
