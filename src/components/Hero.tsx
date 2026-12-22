@@ -59,11 +59,6 @@ export default function Hero() {
         gsap.to(".hero__inner", { yPercent: 25, opacity: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
         gsap.to(".stack", { yPercent: -18, rotateX: 18, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
       }
-      gsap.utils.toArray<HTMLElement>(".count").forEach((el) => {
-        const to = Number(el.dataset.to || 0);
-        const o = { v: 0 };
-        gsap.to(o, { v: to, duration: 2, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 95%" }, onUpdate: () => (el.textContent = String(Math.round(o.v))) });
-      });
     }, root);
 
     // Mouse parallax on the 3D stack

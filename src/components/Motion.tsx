@@ -37,6 +37,14 @@ export function Motion() {
 
     const ctx = gsap.context(() => {
       gsap.to(".progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
+      // Count-up numbers anywhere on the page
+      gsap.utils.toArray<HTMLElement>(".count").forEach((el) => {
+        const to = Number(el.dataset.to || 0);
+        if (reduced) { el.textContent = String(to); return; }
+        const o = { v: 0 };
+        gsap.to(o, { v: to, duration: 2, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 95%", once: true },
+          onUpdate: () => (el.textContent = String(Math.round(o.v))) });
+      });
       if (reduced) return;
       gsap.utils.toArray<HTMLElement>(".reveal-up").forEach((el) =>
         gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 96%" } }),

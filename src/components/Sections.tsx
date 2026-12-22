@@ -98,11 +98,11 @@ export function Services() {
       </div>
       <div className="services__grid">
         {SERVICES.map((s, i) => (
-          <article className="flip reveal-up" key={s.t} tabIndex={0}>
-            <div className="flip__in">
-              <div className="flip__front"><span className="num">0{i + 1}</span><div className="ico" aria-hidden="true">{s.icon}</div><h3>{s.t}</h3><p className="flip__teaser">{s.d.split(",")[0]}.</p><p className="hint">Hover for details ↻</p></div>
-              <div className="flip__back"><h3>{s.t}</h3><p>{s.d}</p></div>
-            </div>
+          <article className="svc reveal-up" key={s.t}>
+            <div className="svc__top"><span className="svc__ico" aria-hidden="true">{s.icon}</span><span className="svc__num">0{i + 1}</span></div>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+            <a href="#contact" className="svc__link">Start this project <span aria-hidden="true">→</span></a>
           </article>
         ))}
       </div>
@@ -141,9 +141,8 @@ export function Experience() {
   useEffect(() => {
     if (prefersReduced()) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(".timeline__line i", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 70%", end: "bottom 60%", scrub: true } });
-      gsap.utils.toArray<HTMLElement>(".job").forEach((j) =>
-        gsap.from(j, { x: j.classList.contains("job--r") ? 80 : -80, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: j, start: "top 85%" } }));
+      gsap.from(".xp__card", { y: 60, opacity: 0, rotateX: -12, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".xp", start: "top 88%", once: true } });
+      gsap.from(".edu__item", { y: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: ".edu", start: "top 92%", once: true } });
     }, root);
     return () => ctx.revert();
   }, []);
@@ -154,30 +153,30 @@ export function Experience() {
         <span className="kicker">06 — Experience</span>
         <Split text="Where I've *worked*" />
       </div>
-      <div className="timeline">
-        <div className="timeline__line" aria-hidden="true"><i /></div>
+      <div className="xp">
         {profile.experience.map((j, i) => (
-          <article className={`job ${i % 2 ? "job--r" : ""}`} key={j.company + j.period}>
-            <span className="job__dot" aria-hidden="true" />
-            <Tilt className="job__card" max={5}>
-              <span className="job__period">{j.period}</span>
-              <h3>{j.role}</h3>
-              <p className="job__co">{j.company}</p>
-              <ul>{j.points.map((p) => <li key={p}>{p}</li>)}</ul>
-            </Tilt>
-          </article>
-        ))}
-        {profile.education.map((e, i) => (
-          <article className={`job ${(profile.experience.length + i) % 2 ? "job--r" : ""}`} key={e.degree}>
-            <span className="job__dot" aria-hidden="true" />
-            <Tilt className="job__card" max={5}>
-              <span className="job__period">{e.period}</span>
-              <h3>{e.degree}</h3>
-              <p className="job__co">{e.school}</p>
-            </Tilt>
+          <article className={`xp__card ${i === 0 ? "is-current" : ""}`} key={j.company + j.period}>
+            <div className="xp__top">
+              <span className="xp__logo" aria-hidden="true">{j.company.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("")}</span>
+              <div className="xp__who"><h3>{j.role}</h3><p>{j.company}</p></div>
+              <span className="xp__period">{i === 0 && <i className="pulse" />}{j.period}</span>
+            </div>
+            <ul>{j.points.map((p) => <li key={p}>{p}</li>)}</ul>
           </article>
         ))}
       </div>
+      {profile.education.length > 0 && (
+        <div className="edu">
+          <h3 className="edu__title">Education</h3>
+          {profile.education.map((e) => (
+            <div className="edu__item" key={e.degree}>
+              <span className="edu__ico" aria-hidden="true">🎓</span>
+              <div><b>{e.degree}</b><span>{e.school}</span></div>
+              <em>{e.period}</em>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
