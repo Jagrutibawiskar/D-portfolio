@@ -292,33 +292,54 @@ export function Contact() {
 }
 
 export function Footer() {
+  const year = new Date().getFullYear();
   return (
     <footer className="footer">
+      <div className="footer__glow footer__glow--1" aria-hidden="true" />
+      <div className="footer__glow footer__glow--2" aria-hidden="true" />
+
+      <div className="footer__cta">
+        <div>
+          <p className="footer__eyebrow"><span className="pulse" /> Available for new projects</p>
+          <h2 className="footer__headline">Have a story to tell? <em>Let&apos;s cut it together.</em></h2>
+        </div>
+        <a href="/#contact" className="footer__orb magnetic" data-cursor="Talk" aria-label="Go to contact form">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="fo" d="M50,50 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0" /></defs>
+            <text><textPath href="#fo">LET&apos;S TALK · LET&apos;S TALK · LET&apos;S TALK · </textPath></text></svg>
+          <b>↗</b>
+        </a>
+      </div>
+
       <div className="footer__top">
         <div className="footer__brand">
           <a href="/#top" className="nav__logo">{profile.initials}<span>.</span></a>
-          <p>{profile.role}. Brand films, reels and AI-generated stories.</p>
-          <SocialIcons />
+          <p>{profile.tagline}. Brand films, reels and AI-generated stories from storyboard to final cut.</p>
+          <SocialIcons className="socials socials--dark" />
         </div>
         <nav className="footer__col" aria-label="Footer">
           <h4>Navigate</h4>
           {["About", "Work", "Reels", "Services", "Experience", "Contact"].map((l) => <a key={l} href={`/#${l.toLowerCase()}`}>{l}</a>)}
+          <a href="/work">All projects</a>
         </nav>
         <div className="footer__col">
-          <h4>Social</h4>
-          {profile.socials.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}
+          <h4>Services</h4>
+          {["AI Video Generation", "Brand Films & Ads", "Reels & Social", "AI Storyboards"].map((l) => <a key={l} href="/#services">{l}</a>)}
         </div>
         <div className="footer__col">
           <h4>Contact</h4>
           {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
           {profile.phone && <a href={`tel:${profile.phone.replace(/\s/g, "")}`}>{profile.phone}</a>}
           <span>{profile.location}</span>
+          {profile.resume && <a href={profile.resume} download className="footer__resume">Download resume ↓</a>}
         </div>
       </div>
+
       <div className="footer__huge" aria-hidden="true">{profile.name}</div>
+
       <div className="footer__bottom">
-        <span>© {new Date().getFullYear()} {profile.name}. All rights reserved.</span>
-        <a href="/#top" className="totop magnetic">Back to top ↑</a>
+        <span>© {year} {profile.name}. All rights reserved.</span>
+        <span className="footer__made">Edited with ✦ AI, crafted by hand</span>
+        <a href="/#top" className="totop magnetic" aria-label="Back to top">↑</a>
       </div>
     </footer>
   );

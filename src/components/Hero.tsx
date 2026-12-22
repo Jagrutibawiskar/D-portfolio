@@ -66,6 +66,8 @@ export default function Hero() {
     const rx = stackEl && gsap.quickTo(stackEl, "rotationX", { duration: 0.8, ease: "power3" });
     const ry = stackEl && gsap.quickTo(stackEl, "rotationY", { duration: 0.8, ease: "power3" });
     const move = (e: PointerEvent) => {
+      root.current?.style.setProperty("--mx", `${e.clientX}px`);
+      root.current?.style.setProperty("--my", `${e.clientY}px`);
       if (reduced || !rx || !ry) return;
       ry((e.clientX / innerWidth - 0.5) * 22);
       rx(-(e.clientY / innerHeight - 0.5) * 14);
@@ -80,6 +82,7 @@ export default function Hero() {
       <div className="hero__blob hero__blob--1" aria-hidden="true" />
       <div className="hero__blob hero__blob--2" aria-hidden="true" />
       <div className="hero__vignette" />
+      <div className="hero__spot" aria-hidden="true" />
 
       <div className="hero__inner">
         <p className="eyebrow fade"><span className="pulse" /> Available for projects · {profile.location}</p>
@@ -118,6 +121,9 @@ export default function Hero() {
         <div className="stack__rig">
           {stack.map((v, i) => <StackCard key={v.id} v={v} i={i} list={stack} />)}
           <div className="stack__ring" aria-hidden="true" />
+          <div className="hbadge hbadge--1" aria-hidden="true"><i>✦</i><div><b>50+</b><span>AI videos made</span></div></div>
+          <div className="hbadge hbadge--2" aria-hidden="true"><i>▶</i><div><b>Now playing</b><span>{stack[0]?.brand} reel</span></div><em className="eq"><s /><s /><s /><s /></em></div>
+          <div className="hbadge hbadge--3" aria-hidden="true"><i>★</i><div><b>Yellow Frames</b><span>Gen AI Video Editor</span></div></div>
         </div>
       </div>
 
