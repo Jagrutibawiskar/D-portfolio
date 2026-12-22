@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import gsap from "gsap";
+import { usePathname } from "next/navigation";
 import { profile } from "../data/profile";
 
 const LINKS = ["About", "Work", "Reels", "Services", "Experience", "Contact"];
@@ -28,6 +29,7 @@ export function Preloader() {
 }
 
 export function Nav() {
+  const base = usePathname() === "/" ? "" : "/";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -48,18 +50,18 @@ export function Nav() {
   return (
     <>
       <header className={`nav ${scrolled ? "is-scrolled" : ""} ${hidden && !open ? "is-hidden" : ""}`}>
-        <a href="#top" className="nav__logo magnetic" aria-label={`${profile.name}, home`}>{profile.initials}<span>.</span></a>
+        <a href={`${base}#top`} className="nav__logo magnetic" aria-label={`${profile.name}, home`}>{profile.initials}<span>.</span></a>
         <nav className="nav__links" aria-label="Primary">
-          {LINKS.map((l) => <a key={l} href={`#${l.toLowerCase()}`}><span data-text={l}>{l}</span></a>)}
+          {LINKS.map((l) => <a key={l} href={`${base}#${l.toLowerCase()}`}><span data-text={l}>{l}</span></a>)}
         </nav>
-        <a href="#contact" className="btn btn--gold btn--sm magnetic nav__cta">Let&apos;s talk</a>
+        <a href={`${base}#contact`} className="btn btn--gold btn--sm magnetic nav__cta">Let&apos;s talk</a>
         <button className={`nav__burger ${open ? "is-open" : ""}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" aria-label={open ? "Close menu" : "Open menu"}>
           <span /><span />
         </button>
       </header>
       <div id="menu" className={`menu ${open ? "is-open" : ""}`} aria-hidden={!open}>
         {LINKS.map((l, i) => (
-          <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setOpen(false)} style={{ transitionDelay: `${0.05 * i + 0.15}s` }} tabIndex={open ? 0 : -1}>
+          <a key={l} href={`${base}#${l.toLowerCase()}`} onClick={() => setOpen(false)} style={{ transitionDelay: `${0.05 * i + 0.15}s` }} tabIndex={open ? 0 : -1}>
             <small>0{i + 1}</small>{l}
           </a>
         ))}

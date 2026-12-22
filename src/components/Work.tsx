@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Link from "next/link";
 import { landscape, reels, showreel, videos, type Video } from "../data/media";
 import { usePlayer } from "./Player";
 import { prefersReduced, Split, Tilt } from "./Motion";
@@ -68,57 +70,60 @@ export function Showreel() {
   );
 }
 
-const PAGE = 9;
+const FEATURED = 6;
+const featured = landscape.length ? landscape : videos;
+
 export function Work() {
-  const cats = useMemo(() => ["All", ...Array.from(new Set(landscape.concat(videos).map((v) => v.category)))], []);
+  const cats = useMemo(() => ["All", ...Array.from(new Set(featured.map((v) => v.category)))], []);
   const [cat, setCat] = useState("All");
-  const [shown, setShown] = useState(PAGE);
-  const list = useMemo(() => (cat === "All" ? videos : videos.filter((v) => v.category === cat)), [cat]);
+  const list = useMemo(() => (cat === "All" ? featured : featured.filter((v) => v.category === cat)), [cat]);
   const grid = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (prefersReduced() || !grid.current) return;
-    gsap.fromTo(grid.current.children, { y: 60, opacity: 0, rotateX: -15 }, { y: 0, opacity: 1, rotateX: 0, stagger: 0.06, duration: 0.9, ease: "power3.out" });
+    gsap.fromTo(grid.current.children, { y: 50, opacity: 0, rotateX: -12, scale: 0.96 },
+      { y: 0, opacity: 1, rotateX: 0, scale: 1, stagger: 0.07, duration: 0.9, ease: "power3.out",
+        scrollTrigger: { trigger: grid.current, start: "top 90%", once: true } });
   }, [cat]);
 
   return (
     <section className="work section" id="work">
       <div className="section__head section__head--row">
         <div>
-          <span className="kicker">02 — Selected work</span>
-          <Split text="Brand edits & *films*" />
+          <span className="kicker">02 — Featured work</span>
+          <Split text="Brand films & *AI stories*" />
         </div>
-        <div className="filters" role="tablist" aria-label="Filter work">
+        <div className="filters" role="tablist" aria-label="Filter featured work">
           {cats.map((c) => (
-            <button key={c} role="tab" aria-selected={cat === c} className={`chip ${cat === c ? "is-active" : ""}`}
-              onClick={() => { setCat(c); setShown(PAGE); }}>
-              {c} <sup>{c === "All" ? videos.length : videos.filter((v) => v.category === c).length}</sup>
+            <button key={c} role="tab" aria-selected={cat === c} className={`chip ${cat === c ? "is-active" : ""}`} onClick={() => setCat(c)}>
+              {c} <sup>{c === "All" ? featured.length : featured.filter((v) => v.category === c).length}</sup>
             </button>
           ))}
         </div>
       </div>
-      <div className="grid" ref={grid}>
-        {list.slice(0, shown).map((v, i) => <VideoCard key={v.id} v={v} list={list} index={i} />)}
+      <div className="grid grid--featured" ref={grid}>
+        {list.slice(0, FEATURED).map((v, i) => <VideoCard key={v.id} v={v} list={list} index={i} />)}
       </div>
-      {list.length === 0 && <p className="empty">New work is being added. Check back soon.</p>}
-      {shown < list.length && (
-        <div className="center"><button className="btn btn--ghost magnetic" onClick={() => setShown(shown + PAGE)}>Load more ({list.length - shown})</button></div>
-      )}
+      <div className="center">
+        <Link href="/work" className="btn btn--gold magnetic">View all {videos.length} projects <span aria-hidden="true">→</span></Link>
+      </div>
     </section>
   );
 }
 
+const REELS_HOME = 12;
 export function Reels() {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const list = reels.slice(0, REELS_HOME);
   useEffect(() => {
     if (prefersReduced() || !track.current) return;
     const mm = gsap.matchMedia();
     mm.add("(min-width: 900px)", () => {
-      const dist = () => track.current!.scrollWidth - innerWidth + 80;
+      const dist = () => Math.max(0, track.current!.scrollWidth - innerWidth);
       gsap.to(track.current, {
         x: () => -dist(), ease: "none",
-        scrollTrigger: { trigger: root.current, pin: true, scrub: 0.6, start: "top top", end: () => `+=${dist()}`, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: root.current, pin: true, scrub: 0.8, start: "top top", end: () => `+=${dist()}`, invalidateOnRefresh: true, anticipatePin: 1 },
       });
     });
     return () => mm.revert();
@@ -127,13 +132,87 @@ export function Reels() {
   return (
     <section className="reels" id="reels" ref={root}>
       <div className="reels__head">
-        <span className="kicker">03 — Vertical</span>
-        <Split text="Reels made for *the scroll*" />
-        <p>Short-form edits for Instagram, Shorts and stories. Hover a reel to preview it, click to watch with sound.</p>
+        <div>
+          <span className="kicker">03 — Vertical</span>
+          <Split text="Reels made for *the scroll*" />
+        </div>
+        <p>Short-form edits for Instagram, Shorts and stories. Hover to preview, click to watch with sound.</p>
       </div>
       <div className="reels__track" ref={track}>
-        {reels.map((v, i) => <VideoCard key={v.id} v={v} list={reels} index={i} className="reel" />)}
+        {list.map((v, i) => <VideoCard key={v.id} v={v} list={list} index={i} className="reel" />)}
+        <Link href="/work#reels" className="reel reel--more" data-cursor="Open">
+          <span className="reel--more__num">+{reels.length - list.length}</span>
+          <span>View all {reels.length} reels</span>
+          <i aria-hidden="true">→</i>
+        </Link>
       </div>
     </section>
+  );
+}
+
+/* ================= /work page ================= */
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+export function WorkAll() {
+  const groups = useMemo(() => {
+    const byBrand = new Map<string, Video[]>();
+    for (const v of videos) byBrand.set(v.brand, [...(byBrand.get(v.brand) ?? []), v]);
+    const brandGroups = Array.from(byBrand.entries())
+      .filter(([b]) => b !== "Product Film")
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([title, list]) => ({ id: slug(title), title, list }));
+    const other = byBrand.get("Product Film") ?? [];
+    return [
+      ...brandGroups,
+      ...(other.length ? [{ id: "more-edits", title: "More edits", list: other }] : []),
+      { id: "reels", title: "All reels", list: reels },
+    ];
+  }, []);
+  const [active, setActive] = useState(groups[0]?.id);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      groups.forEach((g) =>
+        ScrollTrigger.create({ trigger: `#${g.id}`, start: "top 40%", end: "bottom 40%", onToggle: (st) => st.isActive && setActive(g.id) }));
+      if (prefersReduced()) return;
+      gsap.from(".workall__hero > *", { y: 40, opacity: 0, stagger: 0.1, duration: 1, ease: "power3.out" });
+      gsap.utils.toArray<HTMLElement>(".brand__grid").forEach((grid) =>
+        gsap.from(grid.children, { y: 50, opacity: 0, scale: 0.95, stagger: 0.05, duration: 0.8, ease: "power3.out",
+          scrollTrigger: { trigger: grid, start: "top 92%", once: true } }));
+    }, root);
+    return () => ctx.revert();
+  }, [groups]);
+
+  return (
+    <div ref={root}>
+      <header className="workall__hero section">
+        <span className="kicker">Portfolio</span>
+        <h1 className="workall__title">All <em>projects</em></h1>
+        <p className="workall__sub">{videos.length} edits across {groups.length - 1} collections, from brand films and AI shorts to social reels. Pick a brand to jump to it.</p>
+      </header>
+      <nav className="brandnav" aria-label="Collections">
+        <div className="brandnav__in">
+          {groups.map((g) => (
+            <a key={g.id} href={`#${g.id}`} className={`chip ${active === g.id ? "is-active" : ""}`}>
+              {g.title} <sup>{g.list.length}</sup>
+            </a>
+          ))}
+        </div>
+      </nav>
+      {groups.map((g, gi) => (
+        <section key={g.id} id={g.id} className="brand section">
+          <div className="brand__head">
+            <span className="brand__num">{String(gi + 1).padStart(2, "0")}</span>
+            <h2 className="brand__title">{g.title}</h2>
+            <span className="brand__count">{g.list.length} {g.list.length === 1 ? "video" : "videos"}</span>
+          </div>
+          <div className="brand__grid">
+            {g.list.map((v, i) => <VideoCard key={v.id} v={v} list={g.list} index={i} />)}
+          </div>
+        </section>
+      ))}
+      <div className="center workall__back"><Link href="/#contact" className="btn btn--gold magnetic">Start a project <span aria-hidden="true">→</span></Link></div>
+    </div>
   );
 }

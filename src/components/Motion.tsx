@@ -14,20 +14,25 @@ export function Motion() {
   useEffect(() => {
     const reduced = prefersReduced();
     let lenis: Lenis | null = null;
+    const cleanups: (() => void)[] = [];
     const tick = (t: number) => lenis?.raf(t * 1000);
     if (!reduced) {
       lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
-      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
-        a.addEventListener("click", (e) => {
-          const id = a.getAttribute("href")!;
-          if (id.length < 2) return;
-          const el = document.querySelector(id);
-          if (el) { e.preventDefault(); lenis!.scrollTo(el as HTMLElement, { offset: -20 }); }
-        }),
-      );
+      // Smooth in-page anchors (also "/#id" links when already on the home page)
+      const onClick = (e: MouseEvent) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href*='#']");
+        if (!a) return;
+        const url = new URL(a.href);
+        if (url.pathname !== location.pathname || !url.hash || url.hash.length < 2) return;
+        const el = document.querySelector(url.hash);
+        if (el) { e.preventDefault(); lenis!.scrollTo(el as HTMLElement, { offset: url.hash === "#top" ? 0 : -70 }); history.replaceState(null, "", url.hash); }
+      };
+      document.addEventListener("click", onClick);
+      cleanups.push(() => document.removeEventListener("click", onClick));
+      if (location.hash) setTimeout(() => { const el = document.querySelector(location.hash); if (el) lenis!.scrollTo(el as HTMLElement, { offset: -70, immediate: true }); }, 300);
     }
 
     const ctx = gsap.context(() => {
@@ -61,6 +66,7 @@ export function Motion() {
       ctx.revert();
       gsap.ticker.remove(tick);
       lenis?.destroy();
+      cleanups.forEach((f) => f());
       mags.forEach((m) => { m.removeEventListener("mousemove", onMove); m.removeEventListener("mouseleave", onLeave); });
     };
   }, []);

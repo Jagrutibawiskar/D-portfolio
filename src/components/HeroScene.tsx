@@ -29,7 +29,7 @@ void main(){
   if(d>0.5) discard;
   vec3 col = mix(vec3(1.0,0.24,0.43), vec3(1.0,0.42,0.24), vRand);
   col = mix(col, vec3(1.0,0.72,0.26), smoothstep(0.6,1.0,vRand));
-  vec3 gold = mix(col, vec3(1.0,0.95,0.88), smoothstep(0.5,0.0,d)*0.6);
+  vec3 gold = mix(col, vec3(1.0,0.85,0.6), smoothstep(0.5,0.0,d)*0.35);
   gl_FragColor = vec4(gold, vAlpha*smoothstep(0.5,0.1,d));
 }`;
 
@@ -66,12 +66,12 @@ export default function HeroScene() {
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     geo.setAttribute("aRand", new THREE.BufferAttribute(rnd, 1));
     const uniforms = { uTime: { value: 0 }, uScroll: { value: 0 }, uMouse: { value: new THREE.Vector2() } };
-    const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms, transparent: true, depthWrite: false, blending: THREE.NormalBlending });
     const points = new THREE.Points(geo, mat);
     scene.add(points);
 
     // Orbiting gold rings
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0.35 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0.5 });
     const rings = [3.0, 3.5, 4.1].map((r, i) => {
       const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.006, 8, 200), ringMat);
       m.rotation.set(Math.PI / 2 + i * 0.35, i * 0.5, 0);

@@ -248,13 +248,13 @@ export function Footer() {
     <footer className="footer">
       <div className="footer__top">
         <div className="footer__brand">
-          <a href="#top" className="nav__logo">{profile.initials}<span>.</span></a>
+          <a href="/#top" className="nav__logo">{profile.initials}<span>.</span></a>
           <p>{profile.role}. Brand films, reels and AI-generated stories.</p>
           <SocialIcons />
         </div>
         <nav className="footer__col" aria-label="Footer">
           <h4>Navigate</h4>
-          {["About", "Work", "Reels", "Services", "Contact"].map((l) => <a key={l} href={`#${l.toLowerCase()}`}>{l}</a>)}
+          {["About", "Work", "Reels", "Services", "Experience", "Contact"].map((l) => <a key={l} href={`/#${l.toLowerCase()}`}>{l}</a>)}
         </nav>
         <div className="footer__col">
           <h4>Social</h4>
@@ -270,7 +270,7 @@ export function Footer() {
       <div className="footer__huge" aria-hidden="true">{profile.name}</div>
       <div className="footer__bottom">
         <span>© {new Date().getFullYear()} {profile.name}. All rights reserved.</span>
-        <a href="#top" className="totop magnetic">Back to top ↑</a>
+        <a href="/#top" className="totop magnetic">Back to top ↑</a>
       </div>
     </footer>
   );
