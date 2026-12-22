@@ -141,8 +141,8 @@ export function Experience() {
   useEffect(() => {
     if (prefersReduced()) return;
     const ctx = gsap.context(() => {
-      gsap.from(".xp__card", { y: 60, opacity: 0, rotateX: -12, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".xp", start: "top 88%", once: true } });
-      gsap.from(".edu__item", { y: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: ".edu", start: "top 92%", once: true } });
+      gsap.from(".xp__card", { y: 50, opacity: 0, stagger: 0.12, clearProps: "transform,opacity", duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".xp", start: "top 88%", once: true } });
+      gsap.from(".edu__item", { y: 30, opacity: 0, stagger: 0.1, clearProps: "transform,opacity", duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: ".edu", start: "top 92%", once: true } });
     }, root);
     return () => ctx.revert();
   }, []);

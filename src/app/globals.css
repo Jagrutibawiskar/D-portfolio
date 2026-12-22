@@ -759,3 +759,22 @@ a.ctile:hover { background: rgba(255,255,255,.12); border-color: #ff8a3d; }
 }
 .bento__stat b, .hero__meta b { display: flex; align-items: baseline; gap: 2px; }
 .bento__stat.is-hot b .count { color: #fff; -webkit-text-fill-color: #fff; }
+
+/* ============ Hover lifts use `translate` so they never fight GSAP's `transform` ============ */
+.xp__card, .svc, .bento__stat, .ctile, .reel--more {
+  transition: translate .5s var(--ease), box-shadow .5s, border-color .4s, background .4s, color .4s;
+}
+.xp__card:hover, .bento__stat:hover { transform: none; translate: 0 -6px; }
+.svc:hover { transform: none; translate: 0 -8px; }
+.reel--more:hover { transform: none; translate: 0 -8px; }
+.edu { align-items: center; }
+.edu__item em { font-family: var(--sans); font-variant-numeric: lining-nums; }
+
+/* ============ Scroll performance ============ */
+body { background-attachment: scroll; }
+.grain { animation: none; opacity: .025; }
+.hero__blob { filter: blur(40px); will-change: transform; }
+.work::after, .experience::after, .reels::after { filter: none; animation: none; }
+.contact__glow { animation: none; }
+.nav.is-scrolled { backdrop-filter: blur(10px); }
+.card, .svc, .xp__card, .bento__stat, .toolcard { contain: layout paint; }

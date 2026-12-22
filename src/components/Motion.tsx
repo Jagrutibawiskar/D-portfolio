@@ -17,7 +17,7 @@ export function Motion() {
     const cleanups: (() => void)[] = [];
     const tick = (t: number) => lenis?.raf(t * 1000);
     if (!reduced) {
-      lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
+      lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 1, touchMultiplier: 1.2 });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
@@ -47,7 +47,7 @@ export function Motion() {
       });
       if (reduced) return;
       gsap.utils.toArray<HTMLElement>(".reveal-up").forEach((el) =>
-        gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 96%" } }),
+        gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 96%" } }),
       );
       gsap.utils.toArray<HTMLElement>(".split").forEach((el) => {
         gsap.from(el.querySelectorAll(".w > span"), {
