@@ -34,12 +34,12 @@ export function Motion() {
       gsap.to(".progress", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
       if (reduced) return;
       gsap.utils.toArray<HTMLElement>(".reveal-up").forEach((el) =>
-        gsap.from(el, { y: 50, opacity: 0, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } }),
+        gsap.from(el, { y: 36, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 96%" } }),
       );
       gsap.utils.toArray<HTMLElement>(".split").forEach((el) => {
         gsap.from(el.querySelectorAll(".w > span"), {
           yPercent: 110, rotateX: -60, opacity: 0, stagger: 0.05, duration: 1, ease: "power4.out",
-          scrollTrigger: { trigger: el, start: "top 85%" },
+          scrollTrigger: { trigger: el, start: "top 94%" },
         });
       });
     });
@@ -76,7 +76,7 @@ export function Split({ text, as: Tag = "h2", className = "" }: { text: string; 
         const clean = w.replace(/\*/g, "");
         return (
           <span className="w" key={i} aria-hidden="true">
-            <span className={em ? "em" : undefined}>{clean}</span>{" "}
+            <span className={em ? "em" : undefined}>{clean}</span>
           </span>
         );
       })}
