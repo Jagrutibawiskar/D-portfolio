@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+drive
+*.tsbuildinfo
+next-env.d.ts
+.env*
+drive_err.txt

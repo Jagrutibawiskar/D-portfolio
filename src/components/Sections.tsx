@@ -1,0 +1,277 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { profile } from "../data/profile";
+import { brands, stills, videos } from "../data/media";
+import { prefersReduced, Split, Tilt } from "./Motion";
+
+export function Marquee() {
+  const words = ["AI Video", "Brand Films", "Reels", "Storyboards", "Ads", "Motion", "Color", "Sound", ...brands];
+  const row = [...words, ...words];
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div className="marquee__track">{row.map((w, i) => <span key={i}>{w}<i>✦</i></span>)}</div>
+    </div>
+  );
+}
+
+export function About() {
+  const photo = profile.photo || stills[0]?.src || videos[0]?.poster;
+  return (
+    <section className="about section" id="about">
+      <div className="section__head">
+        <span className="kicker">01 — About</span>
+        <Split text="Editing at the speed of *imagination.*" />
+      </div>
+      <div className="about__grid">
+        <Tilt className="about__card" max={8}>
+          <div className="about__photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {photo && <img src={photo} alt={profile.photo ? profile.name : "Frame from a recent edit"} loading="lazy" />}
+          </div>
+          <div className="about__badge" aria-hidden="true">
+            <svg viewBox="0 0 100 100"><defs><path id="c" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
+              <text><textPath href="#c">GEN AI · VIDEO EDITOR · STORYTELLER · </textPath></text></svg>
+            <b>✦</b>
+          </div>
+        </Tilt>
+        <div className="about__text">
+          <p className="lead reveal-up">{profile.summary}</p>
+          <div className="about__stats">
+            {profile.impact.map((s) => (
+              <div className="stat reveal-up" key={s.label}>
+                <b><span className="count" data-to={s.value}>0</span>{s.suffix}</b><span>{s.label}</span>
+              </div>
+            ))}
+          </div>
+          <p className="about__langs reveal-up">
+            {profile.tagline} · {profile.education[0]?.degree} · Speaks {profile.languages.join(", ")}
+          </p>
+          <div className="about__actions reveal-up">
+            {profile.resume && <a href={profile.resume} className="btn btn--gold magnetic" download>Download resume</a>}
+            <a href="#contact" className="link-arrow">Start a project <span>→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const SERVICES = [
+  { icon: "✦", t: "AI Video Generation", d: "Text- and image-to-video scenes, AI product shots, characters and worlds that would be too costly to shoot." },
+  { icon: "◐", t: "Brand Films & Ads", d: "Product launches and campaign films, cut for story, pace and brand consistency." },
+  { icon: "▮", t: "Reels & Social", d: "Hook-first vertical edits with motion text, sound design and festive or trend-led content." },
+  { icon: "▦", t: "AI Storyboards", d: "Fast visual pre-production: AI storyboards and animatics so clients can approve before production." },
+];
+const STEPS = [["Brief", "Goals, audience, references"], ["Storyboard", "AI frames & animatic"], ["Generate", "AI shots & footage"], ["Edit", "Cut, grade, sound, motion"], ["Deliver", "Every format, every platform"]];
+
+export function Services() {
+  return (
+    <section className="services section" id="services">
+      <div className="section__head">
+        <span className="kicker">04 — What I do</span>
+        <Split text="From prompt to *final cut*" />
+      </div>
+      <div className="services__grid">
+        {SERVICES.map((s, i) => (
+          <article className="flip reveal-up" key={s.t} tabIndex={0}>
+            <div className="flip__in">
+              <div className="flip__front"><span className="num">0{i + 1}</span><div className="ico" aria-hidden="true">{s.icon}</div><h3>{s.t}</h3><p className="hint">Hover to flip ↻</p></div>
+              <div className="flip__back"><h3>{s.t}</h3><p>{s.d}</p></div>
+            </div>
+          </article>
+        ))}
+      </div>
+      <ol className="process">
+        {STEPS.map(([b, s], i) => <li className="process__step reveal-up" key={b}><em>0{i + 1}</em><b>{b}</b><span>{s}</span></li>)}
+      </ol>
+    </section>
+  );
+}
+
+export function Tools() {
+  return (
+    <section className="tools section" aria-labelledby="tools-h">
+      <div className="section__head">
+        <span className="kicker">05 — Toolkit</span>
+        <Split text="Tools I *work with*" />
+      </div>
+      <ul className="tools__cloud">
+        {profile.tools.map((t, i) => <li key={t} className="reveal-up" style={{ ["--d" as string]: `${(i % 5) * 0.4}s` }}>{t}</li>)}
+      </ul>
+      <h3 className="tools__sub reveal-up">Core capabilities</h3>
+      <ul className="caps">
+        {profile.capabilities.map((c, i) => <li key={c} className="reveal-up"><em>0{i + 1}</em>{c}</li>)}
+      </ul>
+    </section>
+  );
+}
+
+export function Experience() {
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (prefersReduced()) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".timeline__line i", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 70%", end: "bottom 60%", scrub: true } });
+      gsap.utils.toArray<HTMLElement>(".job").forEach((j) =>
+        gsap.from(j, { x: j.classList.contains("job--r") ? 80 : -80, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: j, start: "top 85%" } }));
+    }, root);
+    return () => ctx.revert();
+  }, []);
+  if (!profile.experience.length && !profile.education.length) return null;
+  return (
+    <section className="experience section" id="experience" ref={root}>
+      <div className="section__head">
+        <span className="kicker">06 — Experience</span>
+        <Split text="Where I've *worked*" />
+      </div>
+      <div className="timeline">
+        <div className="timeline__line" aria-hidden="true"><i /></div>
+        {profile.experience.map((j, i) => (
+          <article className={`job ${i % 2 ? "job--r" : ""}`} key={j.company + j.period}>
+            <span className="job__dot" aria-hidden="true" />
+            <Tilt className="job__card" max={5}>
+              <span className="job__period">{j.period}</span>
+              <h3>{j.role}</h3>
+              <p className="job__co">{j.company}</p>
+              <ul>{j.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            </Tilt>
+          </article>
+        ))}
+        {profile.education.map((e, i) => (
+          <article className={`job ${(profile.experience.length + i) % 2 ? "job--r" : ""}`} key={e.degree}>
+            <span className="job__dot" aria-hidden="true" />
+            <Tilt className="job__card" max={5}>
+              <span className="job__period">{e.period}</span>
+              <h3>{e.degree}</h3>
+              <p className="job__co">{e.school}</p>
+            </Tilt>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Gallery() {
+  const [sel, setSel] = useState<number | null>(null);
+  if (!stills.length) return null;
+  return (
+    <section className="gallery section" id="gallery">
+      <div className="section__head">
+        <span className="kicker">07 — Stills</span>
+        <Split text="Frames & *demos*" />
+      </div>
+      <div className="gallery__grid">
+        {stills.map((s, i) => (
+          <Tilt key={s.src} className="gallery__item reveal-up" max={6}>
+            <button onClick={() => setSel(i)} aria-label={`Enlarge ${s.title}`} data-cursor="View">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.src} alt={s.title} loading="lazy" decoding="async" />
+            </button>
+          </Tilt>
+        ))}
+      </div>
+      {sel !== null && (
+        <div className="lightbox is-open" role="dialog" aria-modal="true" aria-label={stills[sel].title} onClick={() => setSel(null)}>
+          <button className="lightbox__close" onClick={() => setSel(null)} aria-label="Close" autoFocus>✕</button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="lightbox__img" src={stills[sel].src} alt={stills[sel].title} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+const ICONS: Record<string, string> = {
+  Instagram: "M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z",
+  LinkedIn: "M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5z",
+  YouTube: "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z",
+  Behance: "M7.8 11.3c.9-.4 1.4-1.1 1.4-2.2 0-2-1.5-2.6-3.3-2.6H0v11h6.1c2.2 0 4.3-1.1 4.3-3.6 0-1.5-.7-2.6-2.6-2.6zM2.7 8.4h2.6c1 0 1.9.3 1.9 1.4 0 1.1-.7 1.5-1.7 1.5H2.7V8.4zm2.8 7.2H2.7v-3h2.9c1.2 0 1.9.5 1.9 1.6 0 1.1-.9 1.4-2 1.4zM15.6 7.5h5.1V6.2h-5.1v1.3zm2.7 2c-2.8 0-4.6 2-4.6 4.6 0 2.7 1.7 4.6 4.6 4.6 2.2 0 3.6-1 4.3-3.1h-2.2c-.2.8-1.2 1.2-2 1.2-1.5 0-2.2-.8-2.2-2.3h6.5c.1-3-1.2-5-4.4-5zm-2.1 3.6c.1-1.2.9-2 2.1-2 1.3 0 1.9.7 2 2h-4.1z",
+  Email: "M2 4h20v16H2V4zm10 7L4 6v12h16V6l-8 5z",
+};
+export function SocialIcons({ className = "socials" }: { className?: string }) {
+  return (
+    <ul className={className}>
+      {profile.socials.map((s) => (
+        <li key={s.label}>
+          <a href={s.href} target="_blank" rel="noopener noreferrer" className="magnetic" aria-label={s.label}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[s.label] ?? ICONS.Email} /></svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Contact() {
+  const [sent, setSent] = useState(false);
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const body = `Hi ${profile.name.split(" ")[0]},\n\n${f.get("msg")}\n\nProject type: ${f.get("type")}\n— ${f.get("name")} (${f.get("email")})`;
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`New project: ${f.get("type")}`)}&body=${encodeURIComponent(body)}`;
+    setSent(true);
+  };
+  return (
+    <section className="contact section" id="contact">
+      <div className="contact__glow" aria-hidden="true" />
+      <span className="kicker">08 — Contact</span>
+      <h2 className="contact__big">Let&apos;s make<br /><em>something unreal.</em></h2>
+      <div className="contact__grid">
+        <form className="form" onSubmit={submit}>
+          <div className="field"><input id="f-name" name="name" required placeholder=" " autoComplete="name" /><label htmlFor="f-name">Your name</label></div>
+          <div className="field"><input id="f-email" name="email" type="email" required placeholder=" " autoComplete="email" /><label htmlFor="f-email">Email</label></div>
+          <div className="field">
+            <select id="f-type" name="type" defaultValue="AI video">
+              {["AI video", "Brand film / Ad", "Reels package", "Storyboard", "Other"].map((o) => <option key={o}>{o}</option>)}
+            </select>
+            <label htmlFor="f-type" className="up">Project type</label>
+          </div>
+          <div className="field"><textarea id="f-msg" name="msg" rows={4} required placeholder=" " /><label htmlFor="f-msg">Tell me about your project</label></div>
+          <button className="btn btn--gold magnetic" type="submit">Send message <span aria-hidden="true">→</span></button>
+          <p className="form__note" aria-live="polite">{sent ? "Your email app should open with the message ready to send." : ""}</p>
+        </form>
+        <div className="contact__info">
+          {profile.email && <a className="contact__mail" href={`mailto:${profile.email}`}>{profile.email}</a>}
+          {profile.phone && <a className="contact__phone" href={`tel:${profile.phone.replace(/\s/g, "")}`}>{profile.phone}</a>}
+          <p>{profile.location}</p>
+          <SocialIcons />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer__top">
+        <div className="footer__brand">
+          <a href="#top" className="nav__logo">{profile.initials}<span>.</span></a>
+          <p>{profile.role}. Brand films, reels and AI-generated stories.</p>
+          <SocialIcons />
+        </div>
+        <nav className="footer__col" aria-label="Footer">
+          <h4>Navigate</h4>
+          {["About", "Work", "Reels", "Services", "Contact"].map((l) => <a key={l} href={`#${l.toLowerCase()}`}>{l}</a>)}
+        </nav>
+        <div className="footer__col">
+          <h4>Social</h4>
+          {profile.socials.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>)}
+        </div>
+        <div className="footer__col">
+          <h4>Contact</h4>
+          {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
+          {profile.phone && <a href={`tel:${profile.phone.replace(/\s/g, "")}`}>{profile.phone}</a>}
+          <span>{profile.location}</span>
+        </div>
+      </div>
+      <div className="footer__huge" aria-hidden="true">{profile.name}</div>
+      <div className="footer__bottom">
+        <span>© {new Date().getFullYear()} {profile.name}. All rights reserved.</span>
+        <a href="#top" className="totop magnetic">Back to top ↑</a>
+      </div>
+    </footer>
+  );
+}
